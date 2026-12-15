@@ -13,18 +13,23 @@ jobs:
         run: |
           python3 -m pip install --quiet --upgrade gdown
           gdown "https://drive.google.com/uc?id=1gKOIlKmRLVbgS3nzLt17krvXGcmopEfR" -O 26_62_lib.zip
+          gdown "https://drive.google.com/uc?id=1jjSdMe-_32nxamg3FWKzVPeLcTcGkQwj" -O 26_70_lib.zip
 
       - name: Verify archive
         run: |
-          python3 -c "import zipfile;z=zipfile.ZipFile('26_62_lib.zip');print(z.namelist());assert z.testzip() is None"
+          for z in 26_62_lib.zip 26_70_lib.zip; do
+            python3 -c "import zipfile;z=zipfile.ZipFile('$z');print('$z', z.namelist());assert z.testzip() is None"
+          done
 
       - name: Split into 25 MB parts
-        run: split -b 25M -d -a 3 26_62_lib.zip 26_62_lib.zip.part
+        run: |
+          split -b 25M -d -a 3 26_62_lib.zip 26_62_lib.zip.part
+          split -b 25M -d -a 3 26_70_lib.zip 26_70_lib.zip.part
 
       - name: Commit parts
         run: |
           git config user.name lib-bot
           git config user.email lib-bot@users.noreply.github.com
-          git add 26_62_lib.zip.part*
-          git commit -m "Add 26_62_lib.zip parts"
+          git add 26_62_lib.zip.part* 26_70_lib.zip.part*
+          git diff --cached --quiet || git commit -m "Add 26_62/26_70 lib parts"
           git push
